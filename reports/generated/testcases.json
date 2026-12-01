@@ -11,11 +11,11 @@
                 "pathParams": {},
                 "queryParams": {},
                 "body": {
-                    "token": "LABTOKEN999"
+                    "token": "LABTOKEN123"
                 }
             },
-            "expectedStatus": 201,
-            "edited_by_human": true
+            "expectedStatus": 200,
+            "edited_by_human": false
         },
         {
             "id": "TC_002",

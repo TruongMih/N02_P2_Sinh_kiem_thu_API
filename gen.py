@@ -134,9 +134,12 @@ Rules:
 
     for attempt in range(max_attempts):
 
-        data = call_llm(current_prompt)
-
         try:
+            data = call_llm(current_prompt)
+
+            if not isinstance(data, dict):
+                raise ValueError("LLM response must be a JSON object")
+            
             result = {
                 "headers": data.get("headers", {}),
                 "pathParams": data.get("pathParams", {}),
@@ -205,35 +208,6 @@ Return only valid JSON.
     raise ValueError(
         f"LLM failed to generate valid input for {method} {path}"
     )
-
-    result = {
-        "headers": data.get("headers", {}),
-        "pathParams": data.get("pathParams", {}),
-        "queryParams": data.get("queryParams", {}),
-        "body": data.get("body")
-    }
-
-    if schema:
-        validate(instance=result["body"], schema=schema)
-
-    for param in parameters:
-        location = {
-            "path": "pathParams",
-            "query": "queryParams",
-            "header": "headers"
-        }.get(param["in"])
-
-        if location:
-            values = result[location]
-            name = param["name"]
-
-            if param.get("required") and name not in values:
-                raise ValueError(f"Missing required parameter: {name}")
-
-            if name in values:
-                validate(values[name], param.get("schema", {}))
-
-    return result
 
     #   xác thực Bearer
 def apply_authentication(data, operation, specification):
@@ -482,7 +456,7 @@ def generate_testcases(openapi_file):
                     f"TC_{len(testcases) + 1:03d}"
                 )
 
-            testcases.append(missing_required)
+                testcases.append(missing_required)
 
     # Lọc hậu kỳ
     testcases = filter_testcases(testcases, spec)
