@@ -1,0 +1,161 @@
+{
+    "testCases": [
+        {
+            "id": "TC_001",
+            "method": "POST",
+            "path": "/api/v1/token/kiem-tra",
+            "input": {
+                "headers": {
+                    "Authorization": "Bearer LABTOKEN123"
+                },
+                "pathParams": {},
+                "queryParams": {},
+                "body": {
+                    "token": "LABTOKEN999"
+                }
+            },
+            "expectedStatus": 201,
+            "edited_by_human": true
+        },
+        {
+            "id": "TC_002",
+            "method": "POST",
+            "path": "/api/v1/token/kiem-tra",
+            "input": {
+                "headers": {},
+                "pathParams": {},
+                "queryParams": {},
+                "body": {
+                    "token": "LABTOKEN123"
+                }
+            },
+            "expectedStatus": 401,
+            "edited_by_human": false
+        },
+        {
+            "id": "TC_003",
+            "method": "POST",
+            "path": "/api/v1/token/kiem-tra",
+            "input": {
+                "headers": {
+                    "Authorization": "Bearer LABTOKEN123"
+                },
+                "pathParams": {},
+                "queryParams": {},
+                "body": {}
+            },
+            "expectedStatus": 400,
+            "edited_by_human": false
+        },
+        {
+            "id": "TC_004",
+            "method": "POST",
+            "path": "/api/v1/danh-muc",
+            "input": {
+                "headers": {
+                    "Authorization": "Bearer LABTOKEN123"
+                },
+                "pathParams": {},
+                "queryParams": {},
+                "body": {
+                    "ma_danh_muc": "gioi_tinh"
+                }
+            },
+            "expectedStatus": 200,
+            "edited_by_human": false
+        },
+        {
+            "id": "TC_005",
+            "method": "POST",
+            "path": "/api/v1/danh-muc",
+            "input": {
+                "headers": {},
+                "pathParams": {},
+                "queryParams": {},
+                "body": {
+                    "ma_danh_muc": "gioi_tinh"
+                }
+            },
+            "expectedStatus": 401,
+            "edited_by_human": false
+        },
+        {
+            "id": "TC_006",
+            "method": "POST",
+            "path": "/api/v1/danh-muc",
+            "input": {
+                "headers": {
+                    "Authorization": "Bearer LABTOKEN123"
+                },
+                "pathParams": {},
+                "queryParams": {},
+                "body": {}
+            },
+            "expectedStatus": 400,
+            "edited_by_human": false
+        },
+        {
+            "id": "TC_007",
+            "method": "POST",
+            "path": "/api/v1/dot-dong-bo/chuan-bi",
+            "input": {
+                "headers": {
+                    "Authorization": "Bearer LABTOKEN123"
+                },
+                "pathParams": {},
+                "queryParams": {},
+                "body": {
+                    "ma_dot": "DOT-2026-01",
+                    "nam_hoc": "2026-2027",
+                    "modules": [
+                        "nguoi_hoc",
+                        "can_bo"
+                    ]
+                }
+            },
+            "expectedStatus": 202,
+            "edited_by_human": false
+        },
+        {
+            "id": "TC_008",
+            "method": "POST",
+            "path": "/api/v1/dot-dong-bo/chuan-bi",
+            "input": {
+                "headers": {},
+                "pathParams": {},
+                "queryParams": {},
+                "body": {
+                    "ma_dot": "DOT-2026-01",
+                    "nam_hoc": "2026-2027",
+                    "modules": [
+                        "nguoi_hoc",
+                        "can_bo"
+                    ]
+                }
+            },
+            "expectedStatus": 401,
+            "edited_by_human": false
+        },
+        {
+            "id": "TC_009",
+            "method": "POST",
+            "path": "/api/v1/dot-dong-bo/chuan-bi",
+            "input": {
+                "headers": {
+                    "Authorization": "Bearer LABTOKEN123"
+                },
+                "pathParams": {},
+                "queryParams": {},
+                "body": {
+                    "nam_hoc": "2026-2027",
+                    "modules": [
+                        "nguoi_hoc",
+                        "can_bo"
+                    ]
+                }
+            },
+            "expectedStatus": 400,
+            "edited_by_human": false
+        }
+    ]
+}

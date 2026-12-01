@@ -1,0 +1,30 @@
+
+openapi: 3.0.3
+
+info:
+  title: Ref Resolution Test
+  version: 1.0.0
+
+paths:
+  /test/token:
+    post:
+      summary: Test reference resolution
+      requestBody:
+        $ref: '#/components/requestBodies/TokenRequest'
+      responses:
+        '200':
+          description: Success
+
+components:
+  requestBodies:
+    TokenRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - token
+            properties:
+              token:
+                type: string

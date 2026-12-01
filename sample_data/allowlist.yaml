@@ -1,0 +1,6 @@
+hosts:
+- localhost
+- 127.0.0.1
+- wiremock
+- lab-llm
+ghi_chu: Thêm tên máy lab nếu cần; không thêm máy chủ HEMIS hay dịch vụ LLM bên ngoài.

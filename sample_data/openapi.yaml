@@ -1,0 +1,139 @@
+
+openapi: 3.0.3
+
+info:
+  title: API lab hemis-platform (đặc tả mẫu)
+  version: 0.1.0-lab
+  description: Đặc tả tối thiểu tự viết cho lab. Đối chiếu và sửa theo mã nguồn hemis-platform trước khi dùng.
+
+servers:
+  - url: http://localhost:8089
+    description: WireMock lab
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  schemas:
+    KiemTraToanReq:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          minLength: 8
+      example:
+        token: "LABTOKEN123"
+
+    TaiDanhMucReq:
+      type: object
+      required:
+        - ma_danh_muc
+      properties:
+        ma_danh_muc:
+          type: string
+          enum:
+            - gioi_tinh
+            - dan_toc
+            - nganh
+      example:
+        ma_danh_muc: "gioi_tinh"
+
+    ChuanBiDotReq:
+      type: object
+      required:
+        - ma_dot
+        - nam_hoc
+        - modules
+      properties:
+        ma_dot:
+          type: string
+          pattern: '^DOT-[0-9]{4}-[0-9]{2}$'
+        nam_hoc:
+          type: string
+          example: "2026-2027"
+        modules:
+          type: array
+          items:
+            type: string
+            enum:
+              - nguoi_hoc
+              - can_bo
+              - chuong_trinh_dao_tao
+      example:
+        ma_dot: "DOT-2026-01"
+        nam_hoc: "2026-2027"
+        modules:
+          - nguoi_hoc
+          - can_bo
+
+    Loi:
+      type: object
+      properties:
+        ma_loi:
+          type: string
+        thong_diep:
+          type: string
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/v1/token/kiem-tra:
+    post:
+      operationId: kiemTraToken
+      summary: Kiểm tra token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KiemTraToanReq'
+      responses:
+        '200':
+          description: Token hợp lệ
+        '400':
+          description: Thiếu trường
+        '401':
+          description: Chưa xác thực
+
+  /api/v1/danh-muc:
+    post:
+      operationId: taiDanhMuc
+      summary: Tải danh mục
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaiDanhMucReq'
+      responses:
+        '200':
+          description: Danh sách mục
+        '400':
+          description: Thiếu trường
+        '401':
+          description: Chưa xác thực
+        '404':
+          description: Không có danh mục
+
+  /api/v1/dot-dong-bo/chuan-bi:
+    post:
+      operationId: chuanBiDot
+      summary: Chuẩn bị đợt đồng bộ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChuanBiDotReq'
+      responses:
+        '202':
+          description: Đã nhận yêu cầu
+        '400':
+          description: Thiếu trường
+        '401':
+          description: Chưa xác thực
