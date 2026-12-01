@@ -1,7 +1,5 @@
 import json
 from pathlib import Path
-from prance import ResolvingParser
-from gen import get_success_status
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 TESTCASE_FILE = BASE_DIR / "reports" / "generated" / "testcases.json"
@@ -33,7 +31,7 @@ def main():
     testcases = data["testCases"]
 
     assert isinstance(testcases, list), "testCases phải là list"
-    assert len(testcases) == 3, "Phải có đúng 3 ca mẫu"
+    assert len(testcases) == 9, "Phải có đúng 9 ca kiểm thử mẫu"
 
     ids = []
 

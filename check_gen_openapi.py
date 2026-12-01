@@ -3,9 +3,6 @@ import json
 from pathlib import Path
 from prance import ResolvingParser
 
-from gen import get_success_status
-
-
 BASE_DIR = Path(__file__).resolve().parent
 
 OPENAPI_FILE = BASE_DIR / "sample_data" / "openapi.yaml"
@@ -18,7 +15,6 @@ HTTP_METHODS = {
 
 
 def load_expected_apis():
-    """Đọc method, path và status trực tiếp từ OpenAPI."""
     parser = ResolvingParser(str(OPENAPI_FILE))
     spec = parser.specification
 
@@ -34,9 +30,10 @@ def load_expected_apis():
 
             key = (method.upper(), path)
 
-            expected[key] = get_success_status(
-                operation.get("responses", {})
-            )
+            expected[key] = {
+                str(code)
+                for code in operation.get("responses", {})
+            }
 
     return expected
 
@@ -49,21 +46,22 @@ def main():
 
     testcases = data["testCases"]
 
-    actual = {}
+    actual = set()
 
+    # TC-GEN-03: Kiểm tra method và path
     for testcase in testcases:
         key = (
             testcase["method"],
             testcase["path"]
         )
 
-        assert key not in actual, (
-            f"Trùng method/path: {key}"
+        assert key in expected, (
+            f"API không tồn tại trong OpenAPI: {key}"
         )
 
-        actual[key] = testcase["expectedStatus"]
+        actual.add(key)
 
-    assert set(actual.keys()) == set(expected.keys()), (
+    assert actual == set(expected.keys()), (
         "Method/path không khớp OpenAPI"
     )
 
@@ -71,12 +69,18 @@ def main():
         f"TC-GEN-03: PASS - {len(actual)} method/path khớp OpenAPI"
     )
 
-    for key, expected_status in expected.items():
-        actual_status = actual[key]
+    # TC-GEN-04: Kiểm tra HTTP kỳ vọng
+    for testcase in testcases:
+        key = (
+            testcase["method"],
+            testcase["path"]
+        )
 
-        assert actual_status == expected_status, (
-            f"{key}: HTTP {actual_status}, "
-            f"kỳ vọng {expected_status}"
+        status = str(testcase["expectedStatus"])
+
+        assert status in expected[key], (
+            f"{testcase['id']}: HTTP {status} "
+            f"không được khai báo trong OpenAPI"
         )
 
     print(
