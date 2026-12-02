@@ -1,0 +1,37 @@
+
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/danh-muc",
+    "headers": {
+      "Authorization": {
+        "matches": "Bearer .+"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": {
+          "expression": "$.ma_danh_muc",
+          "matches": "^(gioi_tinh|dan_toc|nganh)$"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "ma": "01",
+        "ten": "Mục mẫu 1"
+      },
+      {
+        "ma": "02",
+        "ten": "Mục mẫu 2"
+      }
+    ]
+  }
+}
