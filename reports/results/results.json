@@ -1,0 +1,90 @@
+{
+    "runAt": "2026-12-02T15:35:22.899484+07:00",
+    "baseUrl": "http://localhost:8089",
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "results": [
+        {
+            "id": "TC_001",
+            "method": "POST",
+            "path": "/api/v1/token/kiem-tra",
+            "expectedStatus": 200,
+            "actualStatus": 200,
+            "result": "PASS",
+            "error": null
+        },
+        {
+            "id": "TC_002",
+            "method": "POST",
+            "path": "/api/v1/token/kiem-tra",
+            "expectedStatus": 401,
+            "actualStatus": 401,
+            "result": "PASS",
+            "error": null
+        },
+        {
+            "id": "TC_003",
+            "method": "POST",
+            "path": "/api/v1/token/kiem-tra",
+            "expectedStatus": 400,
+            "actualStatus": 400,
+            "result": "PASS",
+            "error": null
+        },
+        {
+            "id": "TC_004",
+            "method": "POST",
+            "path": "/api/v1/danh-muc",
+            "expectedStatus": 200,
+            "actualStatus": 200,
+            "result": "PASS",
+            "error": null
+        },
+        {
+            "id": "TC_005",
+            "method": "POST",
+            "path": "/api/v1/danh-muc",
+            "expectedStatus": 401,
+            "actualStatus": 401,
+            "result": "PASS",
+            "error": null
+        },
+        {
+            "id": "TC_006",
+            "method": "POST",
+            "path": "/api/v1/danh-muc",
+            "expectedStatus": 400,
+            "actualStatus": 400,
+            "result": "PASS",
+            "error": null
+        },
+        {
+            "id": "TC_007",
+            "method": "POST",
+            "path": "/api/v1/dot-dong-bo/chuan-bi",
+            "expectedStatus": 202,
+            "actualStatus": 202,
+            "result": "PASS",
+            "error": null
+        },
+        {
+            "id": "TC_008",
+            "method": "POST",
+            "path": "/api/v1/dot-dong-bo/chuan-bi",
+            "expectedStatus": 401,
+            "actualStatus": 401,
+            "result": "PASS",
+            "error": null
+        },
+        {
+            "id": "TC_009",
+            "method": "POST",
+            "path": "/api/v1/dot-dong-bo/chuan-bi",
+            "expectedStatus": 400,
+            "actualStatus": 400,
+            "result": "PASS",
+            "error": null
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+  "priority": 10,
+  "request": {
+    "urlPattern": "/api/v1/.*"
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "ma_loi": "CHUA_XAC_THUC"
+    }
+  }
+}
