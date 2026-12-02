@@ -1,0 +1,30 @@
+
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/danh-muc",
+    "headers": {
+      "Authorization": {
+        "matches": "Bearer .+"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": {
+          "expression": "$.ma_danh_muc",
+          "doesNotMatch": "^(gioi_tinh|dan_toc|nganh)$"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "ma_loi": "KHONG_CO"
+    }
+  }
+}
