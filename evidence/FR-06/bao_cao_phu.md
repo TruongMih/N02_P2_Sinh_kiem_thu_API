@@ -1,6 +1,6 @@
 # BAO CAO DO PHU API - FR-06
 
-- Thoi gian chay: 2026-12-02T15:35:22.899484+07:00
+- Thoi gian chay: 2026-12-02T17:46:36.357502+07:00
 - Tong so API: 3
 - API da co ca kiem thu: 3
 - API chua co ca kiem thu: 0
