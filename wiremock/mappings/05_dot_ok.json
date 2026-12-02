@@ -1,0 +1,32 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/api/v1/dot-dong-bo/chuan-bi",
+    "headers": {
+      "Authorization": {
+        "matches": "Bearer .+"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.ma_dot"
+      },
+      {
+        "matchesJsonPath": "$.nam_hoc"
+      },
+      {
+        "matchesJsonPath": "$.modules"
+      }
+    ]
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "trang_thai": "DA_NHAN"
+    }
+  }
+}

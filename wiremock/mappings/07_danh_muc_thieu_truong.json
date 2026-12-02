@@ -1,0 +1,22 @@
+{
+  "priority": 6,
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/danh-muc",
+    "headers": {
+      "Authorization": {
+        "matches": "Bearer .+"
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "ma_loi": "THIEU_TRUONG",
+      "message": "Thieu truong ma_danh_muc"
+    }
+  }
+}
