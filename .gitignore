@@ -16,3 +16,6 @@ Thumbs.db
 config.bat
 node_modules
 reports/generated/testcases.backup.json
+
+# Maven build output
+**/target/
