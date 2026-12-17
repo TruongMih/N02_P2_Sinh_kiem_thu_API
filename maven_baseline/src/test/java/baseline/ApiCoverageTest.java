@@ -2,11 +2,9 @@ package baseline;
 
 import org.junit.jupiter.api.Test;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class ApiCoverageTest {
-
     static class ApiEndpoint {
         final String method;
         final String path;
@@ -19,7 +17,7 @@ class ApiCoverageTest {
 
     private final List<ApiEndpoint> baselineApis = List.of(
         new ApiEndpoint("POST", "/api/v1/token/kiem-tra"),
-        new ApiEndpoint("GET", "/api/v1/danh-muc/{ma_danh_muc}"),
+        new ApiEndpoint("POST", "/api/v1/danh-muc"),
         new ApiEndpoint("POST", "/api/v1/dot-dong-bo/chuan-bi")
     );
 
