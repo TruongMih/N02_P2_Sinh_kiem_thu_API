@@ -1,8 +1,21 @@
 
 import json
+import re
 import yaml
 from pathlib import Path
 
+
+def mask_token(value):
+    if not isinstance(value, str):
+        return value
+
+    return re.sub(
+        r'(?i)(Bearer\s+)([A-Za-z0-9._~+/=-]+)',
+        lambda m: m.group(1) + (
+            "*" * max(0, len(m.group(2)) - 4) + m.group(2)[-4:]
+        ),
+        value
+    )
 BASE_DIR = Path(__file__).resolve().parent
 
 OPENAPI_FILE = BASE_DIR / "sample_data/openapi.yaml"
@@ -124,9 +137,9 @@ for r in results["results"]:
 
 REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
-REPORT_FILE.write_text(
-    "\n".join(lines),
-    encoding="utf-8"
-)
+report_content = "\n".join(lines)
+report_content = mask_token(report_content)
+
+REPORT_FILE.write_text(report_content, encoding="utf-8")
 
 print(f"Report saved: {REPORT_FILE}")
