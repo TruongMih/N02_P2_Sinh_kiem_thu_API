@@ -1,0 +1,17 @@
+]633;E;{     echo "=== NFR-04: GENERATION TIME ==="\x3b     echo "Date: $(date)"\x3b     echo "OpenAPI paths: 3"\x3b     time python gen.py --spec sample_data/openapi.yaml --out-dir /tmp/nfr04_generated_20261222\x3b } > evidence/NFR-04/run_log.txt 2>&1;e0b87313-c548-4a8f-b766-603b30f87cd7]633;C=== NFR-04: GENERATION TIME ===
+Date: Tue, Dec 22, 2026 10:58:02
+OpenAPI paths: 3
+Dang sinh ca duong: POST /api/v1/token/kiem-tra
+Dang sinh ca duong: POST /api/v1/danh-muc
+Dang sinh ca duong: POST /api/v1/dot-dong-bo/chuan-bi
+Tong so ca: 9
+So ca hop le: 9
+So ca bi loai: 0
+So luot sinh LLM bi tu choi: 0
+Tạo ca kiểm thử thành công!
+Số ca: 9
+File kết quả: C:\Users\truon\AppData\Local\Temp\nfr04_generated_20261222\testcases.json
+
+real	0m24.490s
+user	0m0.000s
+sys	0m0.031s

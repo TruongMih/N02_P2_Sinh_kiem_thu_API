@@ -1,0 +1,12 @@
+=== API COVERAGE REPORT - FR-06 ===
+Total APIs: 3
+Covered APIs: 3
+Uncovered APIs: 0
+Coverage: 100.00%
+Total test cases: 9
+Passed: 9
+Failed: 0
+Report saved: D:\DoAn\N02_P2_Sinh_kiem_thu_API\evidence\FR-06\bao_cao_phu.md
+TC-GEN-02: PASS - Đủ trường DR-02
+TC-GEN-05: PASS - Mã ca không trùng
+NFR-01: PASS - Token chỉ hiển thị 4 ký tự cuối

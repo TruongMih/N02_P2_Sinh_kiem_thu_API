@@ -1,7 +1,12 @@
 import json
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
+
+from report import mask_token
+
 TESTCASE_FILE = BASE_DIR / "reports" / "generated" / "testcases.json"
 
 REQUIRED_FIELDS = {
@@ -67,6 +72,18 @@ def main():
     print("TC-GEN-02: PASS - Đủ trường DR-02")
     print("TC-GEN-05: PASS - Mã ca không trùng")
 
+def test_mask_token():
+    original = "Authorization: Bearer LABTOKEN123"
+    expected = "Authorization: Bearer *******N123"
+
+    actual = mask_token(original)
+
+    assert actual == expected, (
+        f"Token chưa được che đúng: {actual}"
+    )
+
+    print("NFR-01: PASS - Token chỉ hiển thị 4 ký tự cuối")
 
 if __name__ == "__main__":
     main()
+    test_mask_token()
