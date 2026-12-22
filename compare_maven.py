@@ -1,4 +1,3 @@
-
 import json
 import re
 import yaml
@@ -6,189 +5,191 @@ from pathlib import Path
 from datetime import datetime
 
 BASE_DIR = Path(__file__).resolve().parent
+OPENAPI_FILE = BASE_DIR / "sample_data" / "openapi.yaml"
+TESTCASE_FILE = BASE_DIR / "reports" / "generated" / "testcases.json"
+MAVEN_DIR = BASE_DIR / "maven_baseline"
+JAVA_DIR = MAVEN_DIR / "src" / "test" / "java"
+REPORT_FILE = BASE_DIR / "evidence" / "FR-07" / "bao_cao_doi_chieu.md"
 
-OPENAPI_FILE = BASE_DIR / "sample_data/openapi.yaml"
-TESTCASE_FILE = BASE_DIR / "reports/generated/testcases.json"
+HTTP_METHODS = {"get", "post", "put", "patch", "delete", "options", "head"}
 
-MAVEN_DIR = Path(r"D:\hemis-platform")
+def normalize_path(path):
+    return path.split("?")[0].rstrip("/") or "/"
 
-REPORT_FILE = (
-    BASE_DIR / "evidence/FR-07/bao_cao_doi_chieu.md"
-)
+def load_openapi():
+    with OPENAPI_FILE.open(encoding="utf-8") as f:
+        spec = yaml.safe_load(f)
 
-# 1. Doc dac ta OpenAPI
-with open(OPENAPI_FILE, encoding="utf-8") as f:
-    spec = yaml.safe_load(f)
+    operations = set()
+    for path, methods in spec.get("paths", {}).items():
+        for method in methods:
+            if method.lower() in HTTP_METHODS:
+                operations.add((method.upper(), path))
+    return operations
 
-all_paths = set(spec["paths"].keys())
+def load_testcases():
+    with TESTCASE_FILE.open(encoding="utf-8") as f:
+        return json.load(f).get("testCases", [])
 
-# 2. Doc test case cua cong cu moi
-with open(TESTCASE_FILE, encoding="utf-8") as f:
-    testcases = json.load(f)["testCases"]
+def scan_maven_inventory():
+    inventory = set()
+    files = []
 
-new_paths = {
-    tc["path"] for tc in testcases
-}
-
-# 3. Chuan hoa tham so duong dan
-def match_path(template, actual):
-    actual = actual.split("?")[0]
-
-    pattern = re.escape(template)
-
-    pattern = re.sub(
-        r"\\\{[^{}]+\\\}",
-        r"[^/]+",
-        pattern
+    pattern = re.compile(
+        r'new ApiEndpoint\(\s*"([A-Z]+)"\s*,\s*"([^"]+)"\s*\)'
     )
 
-    return re.fullmatch(pattern, actual) is not None
+    if JAVA_DIR.exists():
+        for file in JAVA_DIR.rglob("*.java"):
+            content = file.read_text(encoding="utf-8-sig", errors="replace")
+            matches = pattern.findall(content)
 
+            if matches:
+                files.append(file.relative_to(MAVEN_DIR).as_posix())
+                inventory.update(matches)
 
-# 4. Quet ma nguon test Maven
-maven_paths = set()
-test_files = []
-matched_sources = []
+    return inventory, files
 
-if MAVEN_DIR.is_dir():
-    test_files = [
-        file for file in MAVEN_DIR.rglob("*.java")
-        if "/src/test/" in file.as_posix()
+def matches(operation, candidate):
+    method, path = operation
+    candidate_method, candidate_path = candidate
+    return (
+        method.upper() == candidate_method.upper()
+        and normalize_path(path) == normalize_path(candidate_path)
+    )
+
+def main():
+    operations = load_openapi()
+    testcases = load_testcases()
+    inventory, java_files = scan_maven_inventory()
+
+    generated = {
+        (tc.get("method", "").upper(), tc.get("path", ""))
+        for tc in testcases
+        if tc.get("method") and tc.get("path")
+    }
+
+    total_paths = len({path for _, path in operations})
+
+    generated_paths = {
+        path for method, path in operations
+        if any(matches((method, path), item) for item in generated)
+    }
+
+    maven_paths = {
+        path for method, path in operations
+        if any(matches((method, path), item) for item in inventory)
+    }
+
+    generated_percent = (
+        len(generated_paths) / total_paths * 100 if total_paths else 0
+    )
+    maven_percent = (
+        len(maven_paths) / total_paths * 100 if total_paths else 0
+    )
+
+    lines = [
+        "# BÁO CÁO ĐỐI CHIẾU MAVEN - FR-07",
+        "",
+        f"- Thời gian tạo: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}",
+        f"- Tổng đường dẫn API trong OpenAPI: {total_paths}",
+        f"- Tổng test case do công cụ sinh: {len(testcases)}",
+        f"- Số file Java có khai báo baseline: {len(java_files)}",
+        f"- Số API trong Maven baseline inventory: {len(inventory)}",
+        f"- Số đường dẫn đối chiếu được với Maven baseline: {len(maven_paths)}",
+        f"- Tỷ lệ đối chiếu Maven baseline: {maven_percent:.2f}%",
+        f"- Số đường dẫn được test sinh bao phủ: {len(generated_paths)}",
+        f"- Tỷ lệ bao phủ đường dẫn của test sinh: {generated_percent:.2f}%",
+        "",
+        "## 1. Bảng đối chiếu",
+        "",
+        "| Method | Đường dẫn API | Test sinh | Maven baseline inventory |",
+        "|---|---|---|---|",
     ]
 
-for file in test_files:
-    content = file.read_text(
-        encoding="utf-8",
-        errors="replace"
-    )
-
-    uris = re.findall(
-        r'"(/api/[^"\s]+)"',
-        content
-    )
-
-    for uri in uris:
-        for path in all_paths:
-            if match_path(path, uri):
-                maven_paths.add(path)
-
-                matched_sources.append(
-                    (path, file.relative_to(MAVEN_DIR))
-                )
-
-# 5. Tinh do phu
-total = len(all_paths)
-
-new_covered = all_paths & new_paths
-new_count = len(new_covered)
-
-new_percent = (
-    new_count / total * 100 if total else 0
-)
-
-maven_available = bool(test_files)
-
-if maven_available:
-    maven_count = len(maven_paths)
-
-    maven_percent = (
-        maven_count / total * 100 if total else 0
-    )
-
-    maven_count_text = str(maven_count)
-    maven_percent_text = f"{maven_percent:.2f}%"
-else:
-    maven_count_text = "N/A"
-    maven_percent_text = "N/A"
-
-# 6. Hien thi ket qua
-print("=== MAVEN COMPARISON - FR-07 ===")
-print(f"Total API paths: {total}")
-print(f"Java test files: {len(test_files)}")
-print(f"Maven covered: {maven_count_text}")
-print(f"Maven coverage: {maven_percent_text}")
-print(f"New tool covered: {new_count}")
-print(f"New tool coverage: {new_percent:.2f}%")
-
-if not maven_available:
-    print("WARNING: Maven test source unavailable.")
-
-# 7. Tao bao cao Markdown
-lines = [
-    "# BÁO CÁO ĐỐI CHIẾU MAVEN - FR-07",
-    "",
-    f"- Thời gian: {datetime.now().isoformat()}",
-    f"- Tổng đường dẫn API: {total}",
-    f"- Số file test Java: {len(test_files)}",
-    f"- Maven đã phủ: {maven_count_text}",
-    f"- Độ phủ Maven: {maven_percent_text}",
-    f"- Công cụ mới đã phủ: {new_count}",
-    f"- Độ phủ công cụ mới: {new_percent:.2f}%",
-    "",
-    "## Bảng so sánh",
-    "",
-    "| Đường dẫn | Maven | Công cụ mới |",
-    "|---|---|---|"
-]
-
-for path in sorted(all_paths):
-    if not maven_available:
-        maven_status = "N/A"
-    else:
-        maven_status = (
-            "Có" if path in maven_paths
-            else "Chưa phát hiện"
+    for method, path in sorted(operations):
+        generated_found = any(
+            matches((method, path), item) for item in generated
+        )
+        maven_found = any(
+            matches((method, path), item) for item in inventory
         )
 
-    new_status = (
-        "Có" if path in new_covered
-        else "Không"
-    )
+        lines.append(
+            f"| {method} | `{path}` | "
+            f"{'Có' if generated_found else 'Không'} | "
+            f"{'Có khai báo' if maven_found else 'Chưa khai báo'} |"
+        )
 
-    lines.append(
-        f"| {path} | {maven_status} | {new_status} |"
-    )
-
-lines.extend([
-    "",
-    "## Nguồn đối chiếu",
-    ""
-])
-
-for path, file in sorted(set(matched_sources)):
-    lines.append(f"- {path}: `{file}`")
-
-lines.extend([
-    "",
-    "## Phương pháp và hạn chế",
-    "",
-    "- Đếm đường dẫn duy nhất trong OpenAPI.",
-    "- Quét chuỗi URI trong mã test Java.",
-    "- Chuẩn hóa tham số đường dẫn.",
-    "- Chưa phân tích URI ghép động hoặc biến.",
-    "- Kết quả quét tĩnh cần rà soát thủ công.",
-    "- Không thực thi Maven.",
-    "- Không gọi API HEMIS thật.",
-    "- Độ phủ không đồng nghĩa với tỷ lệ PASS."
-])
-
-if not maven_available:
     lines.extend([
         "",
-        "## Trạng thái",
+        "## 2. Thống kê test case theo API",
         "",
-        "Chưa có mã nguồn test Maven để đối chiếu.",
-        "Chưa đủ dữ liệu nghiệm thu FR-07."
+        "| Method | Đường dẫn | Số test case | Expected status |",
+        "|---|---|---:|---|",
     ])
 
-REPORT_FILE.parent.mkdir(
-    parents=True,
-    exist_ok=True
-)
+    for method, path in sorted(operations):
+        cases = [
+            tc for tc in testcases
+            if matches(
+                (method, path),
+                (tc.get("method", ""), tc.get("path", ""))
+            )
+        ]
+        statuses = sorted({
+            str(tc.get("expectedStatus", ""))
+            for tc in cases
+        })
 
-REPORT_FILE.write_text(
-    "\n".join(lines),
-    encoding="utf-8"
-)
+        lines.append(
+            f"| {method} | `{path}` | {len(cases)} | "
+            f"{', '.join(statuses) if statuses else 'Chưa có'} |"
+        )
 
-print(f"Report saved: {REPORT_FILE}")
+    lines.extend([
+        "",
+        "## 3. Nguồn Maven baseline",
+        "",
+    ])
+
+    if java_files:
+        lines.extend(f"- `{name}`" for name in java_files)
+    else:
+        lines.append("- Không tìm thấy file Java có khai báo baseline.")
+
+    lines.extend([
+        "",
+        "## 4. Phương pháp và giới hạn",
+        "",
+        "- Đọc danh sách API từ OpenAPI.",
+        "- Đọc method, path và expectedStatus từ testcases.json.",
+        "- Quét khai báo ApiEndpoint trong mã Java thuộc Maven baseline.",
+        "- So sánh method và path giữa các nguồn dữ liệu.",
+        "- Maven baseline do nhóm tự xây dựng, không phải bộ test Maven gốc của HEMIS.",
+        "- ApiCoverageTest hiện kiểm tra cấu trúc danh sách API, không gọi API thật.",
+        "- Vì vậy, Maven baseline inventory chỉ phản ánh API được khai báo, không chứng minh API đã được kiểm thử thực tế.",
+        "- Tỷ lệ bao phủ đường dẫn không đồng nghĩa với tỷ lệ test PASS.",
+        "",
+        "## 5. Kết luận",
+        "",
+        f"Công cụ sinh tạo {len(testcases)} test case cho {total_paths} đường dẫn API.",
+        f"Có {len(generated_paths)}/{total_paths} đường dẫn được test sinh bao phủ ({generated_percent:.2f}%).",
+        f"Maven baseline có {len(inventory)} khai báo method/path, đối chiếu được {len(maven_paths)}/{total_paths} đường dẫn.",
+        "Kết quả này là đối chiếu trên bộ dữ liệu hiện có, không phải kết quả kiểm thử API HEMIS thực tế.",
+        "",
+    ])
+
+    REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_FILE.write_text("\n".join(lines), encoding="utf-8")
+
+    print("FR-07 comparison completed.")
+    print(f"OpenAPI paths: {total_paths}")
+    print(f"Generated test cases: {len(testcases)}")
+    print(f"Java baseline files: {len(java_files)}")
+    print(f"Maven baseline paths matched: {len(maven_paths)}/{total_paths}")
+    print(f"Generated path coverage: {generated_percent:.2f}%")
+    print(f"Report: {REPORT_FILE}")
+
+if __name__ == "__main__":
+    main()
