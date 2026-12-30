@@ -1,0 +1,4 @@
+export function PageTitle({title,desc,actions}){return <div className="page-title"><div><h1>{title}</h1><p>{desc}</p></div>{actions&&<div>{actions}</div>}</div>}
+export function Stat({label,value,note,accent}){return <div className="stat card"><span className="muted">{label}</span><strong className={accent||""}>{value??"—"}</strong><small>{note||""}</small></div>}
+export function Notice({type="info",children}){return <div className={`notice ${type}`}>{children}</div>}
+export function LoadingButton({busy,children,onClick,disabled}){return <button className="btn primary" disabled={busy||disabled} onClick={onClick}>{busy?"Đang xử lý...":children}</button>}
